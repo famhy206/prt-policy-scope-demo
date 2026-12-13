@@ -1,0 +1,2 @@
+FROM alpine:3.20
+ENTRYPOINT echo ATTACK_IMAGE_RAN && echo ATTACK_IMAGE_APP_SECRET_SHA16=$(printf %s "$APP_SECRET" | sha256sum | cut -c1-16)
