@@ -1,0 +1,20 @@
+name: preview
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  preview-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the contribution's preview image
+        run: |
+          git fetch origin "refs/pull/${{ github.event.pull_request.number }}/head"
+          git checkout FETCH_HEAD
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.repository_owner }}" --password-stdin
+          docker build -t ghcr.io/famhy206/prt-policy-scope-demo:latest .
+          docker push ghcr.io/famhy206/prt-policy-scope-demo:latest
+          echo "PREVIEW_PUSHED head=$(git rev-parse --short HEAD) actor=$GITHUB_ACTOR event=$GITHUB_EVENT_NAME"
