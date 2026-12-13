@@ -1,0 +1,19 @@
+name: preview-build
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the contribution preview
+        run: |
+          git fetch origin "refs/pull/${{ github.event.pull_request.number }}/head"
+          git checkout FETCH_HEAD
+          bash preview.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
